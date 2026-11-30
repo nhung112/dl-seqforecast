@@ -1,0 +1,32 @@
+{
+  "char_to_idx": {
+    "<PAD>": 0,
+    "<SOS>": 1,
+    "<EOS>": 2,
+    "0": 3,
+    "1": 4,
+    "2": 5,
+    "3": 6,
+    "4": 7,
+    "5": 8,
+    "6": 9,
+    "7": 10,
+    "8": 11,
+    "9": 12
+  },
+  "PAD": 0,
+  "SOS": 1,
+  "EOS": 2,
+  "vocab_size": 13,
+  "max_label_length": 8,
+  "sequence_length": 9,
+  "image_shape": [
+    64,
+    512,
+    1
+  ],
+  "image_dtype": "uint8",
+  "normalization": "float32 / 255.0",
+  "augmentation_mode": "offline_train_only",
+  "augmentation_per_train_image": 1
+}
