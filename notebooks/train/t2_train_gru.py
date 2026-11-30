@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 from sklearn.metrics import r2_score
 from tensorflow.keras.callbacks import EarlyStopping
 
-from notebooks.models.t2_lstm import build_model
+from notebooks.models.t2_gru import build_model
 from notebooks.t2_preprocessing import DEFAULT_CSV, FEATURES, N_PRED, TARGET, preprocess
 
 
@@ -40,10 +40,8 @@ def main():
     parser.add_argument("--no-attention", action="store_true")
     parser.add_argument("--epochs", type=int, default=50)
     parser.add_argument("--batch-size", type=int, default=64)
-    parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
-    tf.keras.utils.set_random_seed(args.seed)
     X_train, y_train, X_val, y_val, X_test, y_test, x_scaler, y_scaler = preprocess(
         args.csv_path
     )
@@ -60,10 +58,10 @@ def main():
         ],
     )
     # Save model
-    model_dir = Path("results")
+    model_dir = Path("outputs/t2_electricity_gru")
     model_dir.mkdir(parents=True, exist_ok=True)
 
-    model_name = "t2_lstm"
+    model_name = "t2_gru"
     if not args.no_attention:
         model_name += "_attention"
 
@@ -83,7 +81,7 @@ def main():
         ax.grid(True)
 
     plt.tight_layout()
-    plot_dir = Path("results")
+    plot_dir = Path("outputs/t2_electricity_gru")
     plot_dir.mkdir(parents=True, exist_ok=True)
     plot_path = plot_dir / f"{model_name}_history.png"
     plt.savefig(plot_path, dpi=300, bbox_inches="tight")
@@ -100,7 +98,7 @@ def main():
     yesterday = yesterday * x_scaler.scale_[target_index] + x_scaler.mean_[target_index]
 
     print_metrics("Seasonal naive (24h)", actual, yesterday)
-    title = "LSTM Encoder–Decoder"
+    title = "GRU Encoder–Decoder"
     if not args.no_attention:
         title += " + Multi-Head Attention"
     print_metrics(title, actual, predicted)

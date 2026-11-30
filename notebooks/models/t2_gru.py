@@ -1,6 +1,6 @@
 from tensorflow.keras import Model
 from tensorflow.keras.layers import (
-    LSTM, Concatenate, Dense, Input, MultiHeadAttention, RepeatVector,
+    GRU, Concatenate, Dense, Input, MultiHeadAttention, RepeatVector,
 )
 
 from notebooks.t2_preprocessing import N_PRED
@@ -8,13 +8,13 @@ from notebooks.t2_preprocessing import N_PRED
 
 def build_model(input_shape, use_attention=True):
     inputs = Input(shape=input_shape)
-    encoder_sequence, encoder_h, encoder_c = LSTM(
+    encoder_sequence, encoder_h = GRU(
         64, return_sequences=True, return_state=True, name="encoder"
     )(inputs)
 
     decoder_inputs = RepeatVector(N_PRED)(encoder_h)
-    decoder_sequence = LSTM(64, return_sequences=True, name="decoder")(
-        decoder_inputs, initial_state=[encoder_h, encoder_c]
+    decoder_sequence = GRU(64, return_sequences=True, name="decoder")(
+        decoder_inputs, initial_state=encoder_h
     )
 
     features = decoder_sequence

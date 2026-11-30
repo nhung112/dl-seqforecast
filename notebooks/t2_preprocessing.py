@@ -5,7 +5,7 @@ from sklearn.preprocessing import StandardScaler
 
 FEATURES = ["Consumption", "Production", "Nuclear", "Wind", "Hydroelectric", "Oil and Gas", "Coal", "Solar", "Biomass"]
 TARGET = "Consumption"
-N_STEPS = 24
+N_STEPS = 168
 N_PRED = 5
 DEFAULT_CSV = "data/processed/electricity_utc.csv"
 
