@@ -131,6 +131,7 @@ def main():
     parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--patience", type=int, default=8)
     parser.add_argument("--no-attention", action="store_true")
+    parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
     if min(args.epochs, args.batch_size, args.patience) < 1 or args.lr <= 0:
         parser.error("epochs, batch-size, patience and lr must be positive")
@@ -161,7 +162,7 @@ def main():
                 for split in ("train", "val", "test")}
 
     loaders = {
-        split: DataLoader(dataset, batch_size=args.batch_size, shuffle=split == "train")
+        split: DataLoader(dataset, batch_size=args.batch_size, shuffle=split == "train",generator=torch.Generator().manual_seed(args.seed))
         for split, dataset in datasets.items()
     }
 
@@ -205,7 +206,7 @@ def main():
     result = {"best_epoch": best_epoch, "seed": args.seed, "attention": attention,
               "validation": checkpoint["validation"], "test": test}
     (output_dir / "metrics.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
-    print(f"Test | EMA {test['ema']:.2%} | CER {test['cer']:.2%} | ANLD {test['anld']:.2%} | MAE {val['mae']:.2f} | RMSE {val['rmse']:.2f}")
+    print(f"Test | EMA {test['ema']:.2%} | CER {test['cer']:.2%} | ANLD {test['anld']:.2%} | MAE {test['mae']:.2f} | RMSE {test['rmse']:.2f}")
 
 
 if __name__ == "__main__":
