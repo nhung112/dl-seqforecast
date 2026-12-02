@@ -9,7 +9,7 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
 
-from t3_cnn_bilstm_attention import CNNBiLSTMSeq2Seq
+from notebooks.models.t3_cnn_bilstm_attention import CNNBiLSTMSeq2Seq
 
 
 class OrandDataset(Dataset):
@@ -76,9 +76,9 @@ def sequence_metrics(references, predictions):
 
     n = len(references)
     return {
-        "ema": exact / len(references),
+        "ema": exact / n,
         "cer": edits / characters,
-        "anld": normalized_edits / len(references),
+        "anld": normalized_edits / n,
         "mae": absolute_errors / n,
         "rmse": (squared_errors / n) ** 0.5,
     }
@@ -133,15 +133,12 @@ def main():
     parser.add_argument("--no-attention", action="store_true")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
-    if min(args.epochs, args.batch_size, args.patience) < 1 or args.lr <= 0:
-        parser.error("epochs, batch-size, patience and lr must be positive")
-
+    
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     attention = not args.no_attention
     variant = "no_attention" if args.no_attention else "attention"
-    data_mode = "arrays"
-    output_dir = args.output_dir or Path("outputs/cnn_bilstm_seq2seq") / data_mode / variant / f"seed_{args.seed}"
+    output_dir = args.output_dir or Path("outputs/t3_cnn_bilstm_seq2seq") / variant / f"seed_{args.seed}"
     output_dir.mkdir(parents=True, exist_ok=True)
 
     required_files = [args.data_dir / "config.json"]
@@ -200,7 +197,7 @@ def main():
             if epoch - best_epoch >= args.patience:
                 break
 
-    checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=True)
+    checkpoint = torch.load(checkpoint_path, map_location=device)
     model.load_state_dict(checkpoint["model_state"])
     test = evaluate(model, loaders["test"], device, config)
     result = {"best_epoch": best_epoch, "seed": args.seed, "attention": attention,

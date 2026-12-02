@@ -15,6 +15,7 @@ venv/
 *.h5
 *.keras
 *.weights.h5
+*.pt
 
 # Logs
 logs/

@@ -92,12 +92,11 @@ def main():
     actual = inverse_target(y_test, y_scaler).squeeze(axis=-1)
     predicted = inverse_target(y_pred, y_scaler).squeeze(axis=-1)
 
-    # With a 24-hour window, the first 5 positions match the previous day's 5-hour forecast.
     target_index = FEATURES.index(TARGET)
     yesterday = X_test[:, :N_PRED, target_index]
     yesterday = yesterday * x_scaler.scale_[target_index] + x_scaler.mean_[target_index]
 
-    print_metrics("Seasonal naive (24h)", actual, yesterday)
+    print_metrics("Seasonal naive", actual, yesterday)
     title = "GRU Encoder–Decoder"
     if not args.no_attention:
         title += " + Multi-Head Attention"
