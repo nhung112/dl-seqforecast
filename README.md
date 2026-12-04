@@ -39,9 +39,9 @@ The script saves model checkpoints and training plots under `outputs/t2_electric
 
 | Model | R² | NSE | MAE (MWh) | RMSE (MWh) |
 |---|---:|---:|---:|---:|
-| Baseline | 0.7021 | 0.7021 | 348.22 | 521.56|
+| Baseline | 0.6217 | 0.6217 | 404.87 | 587.74|
 | With attention | 0.9232 | 0.9232 | 199.42 | 264.87 |
-| Without attention | 0.9017 | 0.9017 | 213.79 | 299.66 |
+| Without attention | 0.8981 | 0.8981 | 217.75 | 305.07 |
 
 ## Task 3 — ORAND-CAR digit recognition
 

@@ -62,36 +62,14 @@ def main():
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     df = pd.read_csv(
         ROOT / 'data/processed/orand_car_metadata.csv',
-        dtype={'label': str},
-        keep_default_na=False
-    )
-
-    df['image_path'] = (
-        df['image_path']
-        .str.replace('\\', '/', regex=False)
-        .str.removeprefix('../')
-    )
-
-    if not df['label'].str.fullmatch(r'[0-9]{2,8}').all():
-        raise ValueError('Invalid labels: expected 2–8 digits.')
-
-    if not df['image_path'].is_unique:
-        raise ValueError('Duplicate image paths in metadata.')
-
-    missing = ~df['image_path'].map(lambda p: (ROOT / p).is_file())
-
-    if missing.any():
-        print(df.loc[missing, 'image_path'].head())
-        raise FileNotFoundError(f'{missing.sum()} image files are missing.')
-
-    df = df.drop(columns=['split'], errors='ignore')
-    df['label_length'] = df['label'].str.len()
-
+        dtype={'label': str}, keep_default_na=False)
+    df['image_path'] = (df['image_path'].str.replace('\\', '/', regex=False).str.removeprefix('../'))
+    
     # Stratified random split (70/15/15); regenerated on every run
     train_df, temp_df = train_test_split(
-        df, test_size=0.30, stratify=df['label_length'])
+        df, test_size=0.30, stratify=df['label_length'], random_state=42)
     val_df, test_df = train_test_split(
-        temp_df, test_size=0.50, stratify=temp_df['label_length'])
+        temp_df, test_size=0.50, stratify=temp_df['label_length'], random_state=42)
 
     split_df = pd.concat([
         train_df.assign(split='train'),

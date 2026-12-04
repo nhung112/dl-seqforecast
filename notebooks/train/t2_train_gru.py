@@ -8,7 +8,7 @@ from sklearn.metrics import r2_score
 from tensorflow.keras.callbacks import EarlyStopping
 
 from notebooks.models.t2_gru import build_model
-from notebooks.t2_preprocessing import DEFAULT_CSV, FEATURES, N_PRED, TARGET, preprocess
+from notebooks.t2_preprocessing import (DEFAULT_CSV, FEATURES, N_PRED, N_STEPS, TARGET, preprocess,)
 
 
 def inverse_target(values, scaler):
@@ -93,10 +93,10 @@ def main():
     predicted = inverse_target(y_pred, y_scaler).squeeze(axis=-1)
 
     target_index = FEATURES.index(TARGET)
-    yesterday = X_test[:, :N_PRED, target_index]
-    yesterday = yesterday * x_scaler.scale_[target_index] + x_scaler.mean_[target_index]
+    y_pred_naive = X_test[:, N_STEPS - 24 : N_STEPS - 24 + N_PRED, target_index]
+    y_pred_naive = y_pred_naive * x_scaler.scale_[target_index] + x_scaler.mean_[target_index]
 
-    print_metrics("Seasonal naive", actual, yesterday)
+    print_metrics("Seasonal naive (24-hour)", actual, y_pred_naive)
     title = "GRU Encoder–Decoder"
     if not args.no_attention:
         title += " + Multi-Head Attention"
